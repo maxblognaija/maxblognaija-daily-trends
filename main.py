@@ -33,7 +33,7 @@ DEFAULT_STATE_PATH = ROOT / "data" / "posted.json"
 DEFAULT_BLOG_ID = "2434815702764895394"
 DEFAULT_SITE_NAME = "MaxBlogNaija"
 DEFAULT_SITE_URL = "https://www.maxblognaija.com.ng/"
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.6-flash"
 LAGOS = ZoneInfo("Africa/Lagos")
 UA = "MaxBlogNaija-TrendBot/1.0"
 TRENDS_URL = "https://trends.google.com/trending/rss"
@@ -575,7 +575,7 @@ def generate_article(topic: str, news: list[NewsItem], *, api_key: str, model: s
         },
     }
     model_id = urllib.parse.quote(model, safe="-._")
-    url = f"{GEMINI_API}/models/{model_id}:generateContent"
+    url = f"{GEMINI_API}/{model_id}:generateContent"
     errors: list[str] = []
     for _attempt in range(2):
         data = request_json(url, method="POST", headers={"x-goog-api-key": api_key}, payload=payload, timeout=120)
