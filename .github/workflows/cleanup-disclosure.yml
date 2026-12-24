@@ -1,0 +1,93 @@
+name: Clean up automatic disclosure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Remove disclosure from existing Blogger posts
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          BLOGGER_BLOG_ID: "2434815702764895394"
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          def request_json(url, *, method="GET", headers=None, payload=None):
+              data = None
+              hdrs = dict(headers or {})
+              if payload is not None:
+                  data = json.dumps(payload).encode("utf-8")
+                  hdrs["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  body = resp.read().decode("utf-8")
+              return json.loads(body) if body else {}
+
+          token_data = urllib.parse.urlencode({
+              "client_id": os.environ["GOOGLE_CLIENT_ID"],
+              "client_secret": os.environ["GOOGLE_CLIENT_SECRET"],
+              "refresh_token": os.environ["GOOGLE_REFRESH_TOKEN"],
+              "grant_type": "refresh_token",
+          }).encode("utf-8")
+          token_req = urllib.request.Request("https://oauth2.googleapis.com/token", data=token_data, method="POST")
+          with urllib.request.urlopen(token_req, timeout=60) as resp:
+              access_token = json.loads(resp.read().decode("utf-8"))["access_token"]
+
+          headers = {"Authorization": f"Bearer {access_token}"}
+          blog_id = os.environ["BLOGGER_BLOG_ID"]
+          api_base = f"https://www.googleapis.com/blogger/v3/blogs/{blog_id}/posts"
+          pattern = re.compile(
+              r"\s*<p[^>]*>\s*<em[^>]*>\s*This article was generated automatically\b.*?</em>\s*</p>",
+              re.IGNORECASE | re.DOTALL,
+          )
+
+          seen = set()
+          changed_count = 0
+          scanned = 0
+          for status in ("live", "draft", "scheduled"):
+              page_token = None
+              while True:
+                  params = {"maxResults": "500", "status": status, "fetchBodies": "true"}
+                  if page_token:
+                      params["pageToken"] = page_token
+                  try:
+                      page = request_json(api_base + "?" + urllib.parse.urlencode(params), headers=headers)
+                  except urllib.error.HTTPError as exc:
+                      print(f"Could not list {status} posts: HTTP {exc.code}")
+                      break
+                  for item in page.get("items", []):
+                      post_id = item.get("id", "")
+                      if not post_id or post_id in seen:
+                          continue
+                      seen.add(post_id)
+                      scanned += 1
+                      content = item.get("content", "") or ""
+                      if "generated automatically" not in content:
+                          continue
+                      new_content = pattern.sub("", content).rstrip()
+                      if new_content == content:
+                          print(f"No matching paragraph to remove in {post_id}: {item.get('title', '')}")
+                          continue
+                      request_json(f"{api_base}/{post_id}", method="PATCH", headers=headers,
+                                   payload={"content": new_content})
+                      changed_count += 1
+                      print(f"Cleaned {post_id} [{status}]: {item.get('title', '')}")
+                  page_token = page.get("nextPageToken")
+                  if not page_token:
+                      break
+          print(f"Scanned {scanned} posts. Cleaned {changed_count} posts.")
+          PY
