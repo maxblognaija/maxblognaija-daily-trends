@@ -804,7 +804,7 @@ def _extract_json(raw: str) -> dict[str, Any]:
     return data
 
 
-def sources_html(sources: list[NewsItem], today: date, site_name: str, show_disclosure: bool) -> str:
+def sources_html(sources: list[NewsItem]) -> str:
     parts = ['<hr>', '<h2>Sources and further reading</h2>', '<ul>']
     for item in sources:
         title = html.escape(item.title, quote=True)
@@ -812,17 +812,11 @@ def sources_html(sources: list[NewsItem], today: date, site_name: str, show_disc
         url = html.escape(item.url, quote=True)
         parts.append(f'<li><a href="{url}" target="_blank" rel="noopener noreferrer">{title}</a> - {source}</li>')
     parts.append('</ul>')
-    if show_disclosure:
-        day = f"{today.day} {today.strftime('%B %Y')}"
-        parts.append(
-            f'<p><em>This article was generated automatically for {html.escape(site_name)} '
-            f'from public news headlines and research available on {day}. Check the sources above for the latest details.</em></p>'
-        )
     return "\n".join(parts)
 
 
 def parse_article(raw_text: str, *, today: date, sources: list[NewsItem], site_name: str,
-                  extra_labels: tuple[str, ...] = ("Nigeria Trends",), show_disclosure: bool = True) -> Article:
+                  extra_labels: tuple[str, ...] = ("Nigeria Trends",)) -> Article:
     data = _extract_json(raw_text) if isinstance(raw_text, str) else raw_text
     title = clean_text(data.get("title")).strip("\"' ")
     if not 20 <= len(title) <= 120:
@@ -856,7 +850,7 @@ def parse_article(raw_text: str, *, today: date, sources: list[NewsItem], site_n
     excerpt = excerpt[:200].rstrip()
     if not sources:
         raise GenerationError("No source links are available; refusing to publish without sources")
-    final_html = body + "\n" + sources_html(sources, today, site_name, show_disclosure)
+    final_html = body + "\n" + sources_html(sources)
     return Article(title, excerpt, tuple(labels), final_html, word_count(final_html))
 
 
@@ -879,7 +873,7 @@ def extract_gemini_text(data: dict[str, Any]) -> str:
 
 
 def generate_article(topic: str, news: list[NewsItem], *, api_key: str, model: str,
-                     site_name: str, today: date, show_disclosure: bool = True,
+                     site_name: str, today: date,
                      extracts: tuple[tuple[str, str], ...] = (),
                      source_kind: str = "trend", coverage: int | None = None,
                      extra_labels: tuple[str, ...] = ("Nigeria Trends",)) -> Article:
@@ -907,7 +901,7 @@ def generate_article(topic: str, news: list[NewsItem], *, api_key: str, model: s
         try:
             raw_text = extract_gemini_text(data)
             return parse_article(raw_text, today=today, sources=news, site_name=site_name,
-                                 extra_labels=extra_labels, show_disclosure=show_disclosure)
+                                 extra_labels=extra_labels)
         except GenerationError as exc:
             errors.append(str(exc))
     raise GenerationError("; ".join(errors))
@@ -1398,7 +1392,6 @@ class Settings:
     prefer_local: bool
     include_terms: tuple[str, ...]
     exclude_terms: tuple[str, ...]
-    show_disclosure: bool
     image_base_url: str
     images_dir: Path
     state_path: Path
@@ -1443,7 +1436,6 @@ def settings_from_env() -> Settings:
         prefer_local=env_bool("PREFER_LOCAL", True),
         include_terms=_csv("TOPIC_INCLUDE"),
         exclude_terms=_csv("TOPIC_EXCLUDE"),
-        show_disclosure=env_bool("SHOW_AI_DISCLOSURE", True),
         image_base_url=image_base_url,
         images_dir=images_dir,
         state_path=state_path,
@@ -1619,7 +1611,7 @@ def run(args: argparse.Namespace) -> int:
         try:
             article = generate_article(topic, list(news), api_key=settings.gemini_api_key,
                                        model=settings.gemini_model, site_name=settings.site_name,
-                                       today=today, show_disclosure=settings.show_disclosure,
+                                       today=today,
                                        extracts=extracts, source_kind=source_kind, coverage=coverage,
                                        extra_labels=extra_labels)
         except (HttpError, GenerationError) as exc:

@@ -64,7 +64,6 @@ Optional **repository variables** under the same page, **Variables** tab:
 | `TOPIC_INCLUDE` | empty | Comma-separated words. Only topics containing one of them are eligible. |
 | `TOPIC_EXCLUDE` | empty | Comma-separated words. Topics containing any of them are skipped. |
 | `HISTORY_DAYS` | `21` | Do not repeat a topic within this many days. |
-| `SHOW_AI_DISCLOSURE` | `true` | Add the automatic-writing note at the end of each post. |
 | `BLOGGER_BLOG_ID` | `2434815702764895394` | Change only for another blog. |
 | `IMAGE_BASE_URL` | raw GitHub main URL with a trailing slash | Public base URL for saved images. |
 
