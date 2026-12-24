@@ -62,7 +62,6 @@ jobs:
           TOPIC_INCLUDE: ${{ vars.TOPIC_INCLUDE }}
           TOPIC_EXCLUDE: ${{ vars.TOPIC_EXCLUDE }}
           HISTORY_DAYS: ${{ vars.HISTORY_DAYS || '21' }}
-          SHOW_AI_DISCLOSURE: ${{ vars.SHOW_AI_DISCLOSURE || 'true' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           DRAFT_ONLY: ${{ inputs.draft && '1' || '0' }}
           TOPIC_OVERRIDE: ${{ inputs.topic }}
