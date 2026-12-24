@@ -9,12 +9,12 @@ It runs fully in the cloud with GitHub Actions. Your computer can be off.
 - **Schedule:** active scan every hour from 06:07 to 00:07 Lagos time (19 runs a day)
 - **Writing:** Google Gemini API (`gemini-3.6-flash`)
 - **Publishing:** Google Blogger API v3, live by default
-- **Topics:** any trending topic, with a focus on low-coverage "how to" searches. Health topics are always skipped.
+- **Topics:** any trending topic, including health topics, with a focus on low-coverage "how to" searches.
 
 ## What each run does
 
 1. Scans Google Trends for Nigeria, Google News top stories and Google Autocomplete "how to" searches for Nigeria.
-2. Removes health topics, excluded topics and topics posted in the last 21 days.
+2. Removes excluded topics and topics posted in the last 21 days.
 3. Checks Google News for each shortlisted topic. Topics with fewer matching news results score higher, because they have less competition. "How to" topics and Nigerian topics get an extra bonus.
 4. Fetches related headlines and longer text extracts from the source articles for research. Google News is tried first; Bing News is used when Google News is unavailable.
 5. Asks Gemini to write a detailed 1200 to 1800 word article with H2 and H3 headings, lists and a practical structure.
@@ -70,7 +70,7 @@ Optional **repository variables** under the same page, **Variables** tab:
 
 Scheduled runs always publish live. The manual **draft** input creates a draft instead.
 
-Health topics are always skipped. You can add more exclusions with `TOPIC_EXCLUDE`.
+All topics are allowed, including health topics. You can add exclusions with `TOPIC_EXCLUDE`.
 
 ## Google Cloud and Blogger authorization
 
@@ -141,7 +141,6 @@ python -m unittest discover -s tests -v
 
 - The writer is told to use only the collected research for current facts and not to invent quotes, numbers, events or steps.
 - Current AI-generated articles can still contain mistakes. Read the first few posts and check the source list.
-- Health topics are always excluded in code.
 - Google News result counts are a proxy for competition, not a full web search result count. Google does not offer a free public result-count API.
 - Images are downloaded from the story's article preview or Google Trends. If no image is found, the fallback image is used. Check that the image credit is acceptable for your blog.
 - Blogger's API cannot set the per-post Search Description field. The post includes a meta description tag, Open Graph tags, Twitter Card tags, NewsArticle schema, BreadcrumbList schema and a breadcrumb trail in the post HTML. Blogger may strip or keep some tags when it renders the post. Check the first live post's page source.
