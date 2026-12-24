@@ -47,6 +47,7 @@ IMAGE_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 TRENDS_URL = "https://trends.google.com/trending/rss"
 GOOGLE_NEWS_URL = "https://news.google.com/rss/search"
 TOP_STORIES_URL = "https://news.google.com/rss"
+BING_NEWS_URL = "https://www.bing.com/news/search"
 AUTOCOMPLETE_URL = "https://suggestqueries.google.com/complete/search"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 BLOGGER_API = "https://www.googleapis.com/blogger/v3"
@@ -344,11 +345,68 @@ def parse_google_news_rss(raw: bytes, limit: int = 8) -> tuple[list[NewsItem], i
     return news, total
 
 
-def fetch_topic_news_coverage(topic: str, limit: int = 8) -> tuple[list[NewsItem], int]:
+def _child_text(node: ET.Element, local_name: str) -> str:
+    for child in node:
+        if child.tag.rsplit("}", 1)[-1] == local_name:
+            return clean_text(child.text)
+    return ""
+
+
+def unwrap_bing_link(url: str) -> str:
+    parsed = urllib.parse.urlsplit((url or "").strip())
+    if parsed.netloc.lower().endswith("bing.com"):
+        params = urllib.parse.parse_qs(parsed.query)
+        target = (params.get("url") or [""])[0]
+        if is_http_url(target):
+            return target
+    return url.strip()
+
+
+def parse_bing_news_rss(raw: bytes, limit: int = 8) -> tuple[list[NewsItem], int]:
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError as exc:
+        raise ValueError(f"Bing News returned invalid XML: {exc}") from None
+    news: list[NewsItem] = []
+    seen: set[str] = set()
+    total = 0
+    for item in root.findall("./channel/item"):
+        total += 1
+        title = clean_text(item.findtext("title"))
+        source = _child_text(item, "Source") or "Bing News"
+        url = unwrap_bing_link(item.findtext("link") or "")
+        key = normalize_topic(title)
+        if not title or not key or key in seen or not is_http_url(url):
+            continue
+        seen.add(key)
+        if len(news) < limit:
+            news.append(NewsItem(title, source, url, parse_rss_date(item.findtext("pubDate"))))
+    return news, total
+
+
+def fetch_bing_news(query: str, limit: int = 8) -> tuple[list[NewsItem], int]:
+    params = {"q": query, "format": "RSS", "setlang": "en", "cc": "NG"}
+    raw = http_request(f"{BING_NEWS_URL}?{urllib.parse.urlencode(params)}",
+                       headers={"User-Agent": IMAGE_UA, "Accept": "application/rss+xml, application/xml;q=0.9"},
+                       timeout=20, retries=0)
+    return parse_bing_news_rss(raw, limit)
+
+
+def fetch_topic_news_coverage(topic: str, limit: int = 8) -> tuple[list[NewsItem], int | None]:
     params = {"q": topic, "hl": "en-NG", "gl": "NG", "ceid": "NG:en"}
-    raw = http_request(f"{GOOGLE_NEWS_URL}?{urllib.parse.urlencode(params)}",
-                       headers={"Accept": "application/rss+xml, application/xml;q=0.9"})
-    return parse_google_news_rss(raw, limit)
+    try:
+        raw = http_request(f"{GOOGLE_NEWS_URL}?{urllib.parse.urlencode(params)}",
+                           headers={"Accept": "application/rss+xml, application/xml;q=0.9"},
+                           timeout=20, retries=0)
+        return parse_google_news_rss(raw, limit)
+    except (HttpError, ValueError) as exc:
+        log(f"WARNING: Google News failed for '{topic}' ({exc}); trying Bing News.")
+    try:
+        news, _total = fetch_bing_news(topic, limit)
+        return news, None
+    except (HttpError, ValueError) as exc:
+        log(f"WARNING: Bing News also failed for '{topic}': {exc}")
+        return [], None
 
 
 def fetch_topic_news(topic: str, limit: int = 6) -> list[NewsItem]:
@@ -384,8 +442,20 @@ def parse_top_stories(xml_bytes: bytes, limit: int = 30) -> list[Trend]:
 def fetch_top_stories(limit: int = 30) -> list[Trend]:
     params = {"hl": "en-NG", "gl": "NG", "ceid": "NG:en"}
     raw = http_request(f"{TOP_STORIES_URL}?{urllib.parse.urlencode(params)}",
-                       headers={"Accept": "application/rss+xml, application/xml;q=0.9"})
+                       headers={"Accept": "application/rss+xml, application/xml;q=0.9"},
+                       timeout=20, retries=0)
     return parse_top_stories(raw, limit)
+
+
+def fetch_bing_top_stories(limit: int = 30) -> list[Trend]:
+    news, _total = fetch_bing_news("Nigeria", limit)
+    stories: list[Trend] = []
+    for item in news:
+        stories.append(Trend(topic=item.title, traffic_label="", traffic=0, started=item.published,
+                             news=(item,)))
+        if len(stories) >= limit:
+            break
+    return stories
 
 
 def fetch_autocomplete(seed: str, geo: str = "NG") -> list[str]:
@@ -1500,12 +1570,7 @@ def run(args: argparse.Namespace) -> int:
             write_step_summary(["## Blogger trending post", "", f"Status: skipped. {reason}: {topic_override}"])
             return 0
         matched = next((t for t in trends if normalize_topic(t.topic) == key), None)
-        topic_news: list[NewsItem] = []
-        coverage: int | None = None
-        try:
-            topic_news, coverage = fetch_topic_news_coverage(topic_override, limit=8)
-        except (HttpError, ValueError) as exc:
-            log(f"WARNING: Google News lookup failed for '{topic_override}': {exc}")
+        topic_news, coverage = fetch_topic_news_coverage(topic_override, limit=8)
         merged = merge_news_sources(matched.news if matched else (), topic_news, limit=8)
         if not merged:
             log(f"ERROR: No research sources found for '{topic_override}'.")
@@ -1517,7 +1582,11 @@ def run(args: argparse.Namespace) -> int:
         try:
             top_stories = fetch_top_stories(limit=30)
         except (HttpError, ValueError) as exc:
-            log(f"WARNING: Could not fetch Google News top stories: {exc}")
+            log(f"WARNING: Could not fetch Google News top stories: {exc}; trying Bing News.")
+            try:
+                top_stories = fetch_bing_top_stories(limit=30)
+            except (HttpError, ValueError) as bing_exc:
+                log(f"WARNING: Could not fetch Bing News top stories: {bing_exc}")
         seeds = autocomplete_seeds(now_lagos.hour, trends)
         per_seed: list[list[str]] = []
         for seed in seeds:
@@ -1541,12 +1610,7 @@ def run(args: argparse.Namespace) -> int:
 
         enriched: list[TopicCandidate] = []
         for candidate in pool:
-            topic_news = []
-            coverage = None
-            try:
-                topic_news, coverage = fetch_topic_news_coverage(candidate.topic, limit=8)
-            except (HttpError, ValueError) as exc:
-                log(f"WARNING: Google News lookup failed for '{candidate.topic}': {exc}")
+            topic_news, coverage = fetch_topic_news_coverage(candidate.topic, limit=8)
             merged = merge_news_sources(candidate.news, topic_news, limit=8)
             skip = candidate.skip_reason if merged else "no research sources found"
             updated = replace(candidate, news=tuple(merged), coverage=coverage, skip_reason=skip)
