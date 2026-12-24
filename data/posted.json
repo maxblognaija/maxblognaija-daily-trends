@@ -25,6 +25,20 @@
       "mode": "published",
       "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png",
       "generated_at": "2026-12-24T20:52:18+00:00"
+    },
+    {
+      "date": "2026-12-24",
+      "topic": "weather tomorrow",
+      "key": "weather tomorrow",
+      "source_kind": "trend",
+      "coverage": null,
+      "article_title": "Understanding Weather Tomorrow: Christmas Updates, Forecast Tools and Global Reports",
+      "post_id": "4135368082624603246",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/understanding-weather-tomorrow.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261224-211307-weather-tomorrow.jpg",
+      "generated_at": "2026-12-24T21:13:11+00:00"
     }
   ]
 }
