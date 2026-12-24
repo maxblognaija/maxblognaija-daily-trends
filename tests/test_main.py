@@ -223,7 +223,7 @@ class ContentTests(unittest.TestCase):
         self.assertNotIn("onclick", result.lower())
         self.assertNotIn("onerror", result.lower())
 
-    def test_parse_article_adds_sources_and_disclosure(self):
+    def test_parse_article_adds_sources_without_disclosure(self):
         raw = json.dumps({"title": "A careful headline about a trending Nigeria topic",
                           "excerpt": "A short summary of the story for readers.",
                           "labels": ["Nigeria", "Guides"], "content_html": long_body()})
@@ -232,7 +232,7 @@ class ContentTests(unittest.TestCase):
         self.assertGreaterEqual(article.word_count, 800)
         self.assertIn("Sources and further reading", article.content_html)
         self.assertIn("https://example.com/0", article.content_html)
-        self.assertIn("generated automatically", article.content_html)
+        self.assertNotIn("generated automatically", article.content_html)
         self.assertIn("Nigeria Trends", article.labels)
         self.assertIn("How To", article.labels)
         self.assertLessEqual(len(article.labels), 5)
