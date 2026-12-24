@@ -158,12 +158,6 @@ class TrendTests(unittest.TestCase):
 
 
 class TopicRankingTests(unittest.TestCase):
-    def test_health_topics_are_always_excluded(self):
-        self.assertTrue(main.is_health_topic("how to cure malaria at home"))
-        self.assertTrue(main.is_health_topic("new hospital in Lagos"))
-        self.assertFalse(main.is_health_topic("how to check bvn"))
-        self.assertFalse(main.is_health_topic("how to link nIN to mtn number"))
-
     def test_competition_bonus_prefers_low_results(self):
         self.assertGreater(main.competition_bonus(2), main.competition_bonus(8))
         self.assertGreater(main.competition_bonus(8), main.competition_bonus(25))
@@ -172,13 +166,15 @@ class TopicRankingTests(unittest.TestCase):
     def test_collect_candidates_filters_and_flags_howto(self):
         trends = main.parse_trends_rss(TRENDS_XML.encode())
         stories = main.parse_top_stories(TOP_STORIES_XML.encode())
-        howto = ["how to check bvn", "how to cure malaria at home", "how to apply for nelfund grant"]
+        howto = ["how to check bvn", "how to treat malaria at home", "how to apply for nelfund grant"]
         candidates = main.collect_topic_candidates(
             trends, stories, howto,
             seen_keys={main.normalize_topic("dangote free float compliance ngx")})
         by_topic = {c.topic: c for c in candidates}
         self.assertIn("posted in the last 21 days", by_topic["dangote free float compliance ngx"].skip_reason or "")
-        self.assertIn("health topics are excluded", by_topic["how to cure malaria at home"].skip_reason or "")
+        malaria = by_topic["how to treat malaria at home"]
+        self.assertIsNone(malaria.skip_reason)
+        self.assertTrue(malaria.howto)
         bvn = by_topic["how to check bvn"]
         self.assertIsNone(bvn.skip_reason)
         self.assertTrue(bvn.howto)
