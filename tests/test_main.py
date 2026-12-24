@@ -126,6 +126,23 @@ class TrendTests(unittest.TestCase):
         self.assertEqual(len(news), 2)
         self.assertEqual(news[0].title, "How to check BVN in Nigeria")
 
+    def test_parse_bing_news_rss_unwraps_links(self):
+        xml = b'''<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:News="https://www.bing.com/news/search?q=x"><channel>
+<item><title>Nigeria shuts border crossings</title>
+<link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;url=https%3a%2f%2fwww.example.com%2fstory</link>
+<source>News</source><News:Source>BBC on MSN</News:Source>
+<pubDate>Tue, 22 Dec 2026 01:13:47 GMT</pubDate></item>
+<item><title>Second story</title><link>https://example.com/second</link><News:Source>Punch</News:Source></item>
+</channel></rss>'''
+        news, total = main.parse_bing_news_rss(xml, limit=1)
+        self.assertEqual(total, 2)
+        self.assertEqual(len(news), 1)
+        self.assertEqual(news[0].title, "Nigeria shuts border crossings")
+        self.assertEqual(news[0].source, "BBC on MSN")
+        self.assertEqual(news[0].url, "https://www.example.com/story")
+        self.assertEqual(main.unwrap_bing_link("https://example.com/x"), "https://example.com/x")
+
     def test_merge_sources_deduplicates(self):
         a = [main.NewsItem("Same headline", "A", "https://example.com/a")]
         b = [main.NewsItem("Same headline", "B", "https://example.com/b"),
