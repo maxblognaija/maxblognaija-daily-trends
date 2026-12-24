@@ -7,7 +7,7 @@ It runs fully in the cloud with GitHub Actions. Your computer can be off.
 - **Blog URL:** https://www.maxblognaija.com.ng/
 - **Blogger blog ID:** `2434815702764895394`
 - **Daily run:** 06:17 Lagos time (05:17 UTC), every day
-- **Writing:** Google Gemini API (`gemini-3.8-flash`)
+- **Writing:** Google Gemini API (`gemini-3.6-flash`)
 - **Publishing:** Google Blogger API v3
 
 ## What each run does
@@ -55,7 +55,7 @@ Optional **repository variables** under the same page, **Variables** tab:
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PUBLISH_MODE` | `publish` | `publish` goes live; `draft` creates drafts only. |
-| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model ID. |
+| `GEMINI_MODEL` | `gemini-3.6-flash` | Gemini model ID. |
 | `TRENDS_GEO` | `NG` | Google Trends country code. |
 | `PREFER_LOCAL` | `true` | Give Nigerian-angle stories a ranking bonus. |
 | `TOPIC_INCLUDE` | empty | Comma-separated words. Only trends containing one of them are eligible. |
@@ -97,7 +97,7 @@ If the refresh token stops working, repeat steps 5 to 7 and replace the secret.
 2. Create an API key and choose the Cloud project if prompted.
 3. Store it as `GEMINI_API_KEY` in GitHub. Never put it in a file in this repository.
 
-Gemini 3.8 Flash is listed on the free tier at the time of building. Rate limits vary by
+Gemini 3.6 Flash is listed on the free tier at the time of building. Gemini 3.8 Flash can be busy, so the default is 3.6 Flash for reliable daily runs. Rate limits vary by
 project. One job per day uses very little quota.
 
 ## Manual runs
