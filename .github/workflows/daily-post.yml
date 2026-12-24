@@ -1,9 +1,10 @@
-name: Daily Blogger post
+name: Blogger hourly trending post
 
 on:
   schedule:
-    # 05:17 UTC = 06:17 in Lagos (West Africa Time, UTC+1 all year).
-    - cron: "17 5 * * *"
+    # Active scan every hour from 06:00 to 00:00 Lagos time (UTC+1).
+    # 05:00, 06:00, ... 23:00 UTC = 06:00, 07:00, ... 00:00 Lagos time.
+    - cron: "0 5-23 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -23,13 +24,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-blogger-post
+  group: blogger-hourly-post
   cancel-in-progress: false
 
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -52,7 +53,9 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'publish' }}
+          # Scheduled runs always publish live. Use the manual "draft" input to test safely.
+          PUBLISH_MODE: publish
+          IMAGE_BASE_URL: ${{ vars.IMAGE_BASE_URL || 'https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/' }}
           TRENDS_GEO: ${{ vars.TRENDS_GEO || 'NG' }}
           PREFER_LOCAL: ${{ vars.PREFER_LOCAL || 'true' }}
           TOPIC_INCLUDE: ${{ vars.TOPIC_INCLUDE }}
@@ -64,16 +67,17 @@ jobs:
           TOPIC_OVERRIDE: ${{ inputs.topic }}
         run: python main.py
 
-      - name: Save posted-topic history
+      - name: Save posted-topic history and images
         if: ${{ !inputs.dry_run }}
         run: |
-          if git diff --quiet -- data/posted.json && [ -z "$(git status --porcelain -- data/posted.json)" ]; then
-            echo "No history change to save."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/posted.json
-          git commit -m "Update posted topics $(date -u +%F)"
+          if [ -d images ]; then git add images; fi
+          if git diff --cached --quiet; then
+            echo "No history or image change to save."
+            exit 0
+          fi
+          git commit -m "Update posts $(date -u '+%Y-%m-%d %H:%M UTC')"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
