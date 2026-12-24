@@ -6,7 +6,7 @@ It runs fully in the cloud with GitHub Actions. Your computer can be off.
 - **Blog:** MaxBlogNaija
 - **Blog URL:** https://www.maxblognaija.com.ng/
 - **Blogger blog ID:** `2434815702764895394`
-- **Schedule:** active scan every hour from 06:00 to 00:00 Lagos time (19 runs a day)
+- **Schedule:** active scan every hour from 06:07 to 00:07 Lagos time (19 runs a day)
 - **Writing:** Google Gemini API (`gemini-3.6-flash`)
 - **Publishing:** Google Blogger API v3, live by default
 - **Topics:** any trending topic, with a focus on low-coverage "how to" searches. Health topics are always skipped.
@@ -16,7 +16,7 @@ It runs fully in the cloud with GitHub Actions. Your computer can be off.
 1. Scans Google Trends for Nigeria, Google News top stories and Google Autocomplete "how to" searches for Nigeria.
 2. Removes health topics, excluded topics and topics posted in the last 21 days.
 3. Checks Google News for each shortlisted topic. Topics with fewer matching news results score higher, because they have less competition. "How to" topics and Nigerian topics get an extra bonus.
-4. Fetches related headlines and longer text extracts from the source articles for research.
+4. Fetches related headlines and longer text extracts from the source articles for research. Google News is tried first; Bing News is used when Google News is unavailable.
 5. Asks Gemini to write a detailed 1200 to 1800 word article with H2 and H3 headings, lists and a practical structure.
 6. Finds a related image (article image, then Google Trends picture, then the MaxBlogNaija fallback image) and saves it in the repository.
 7. Builds an automatic table of contents with anchor links, meta tags, NewsArticle schema, BreadcrumbList schema and a visible breadcrumb trail.
@@ -31,7 +31,7 @@ If one topic fails, it tries the next ranked topic.
 | File | Purpose |
 | --- | --- |
 | `main.py` | All logic: scanning, ranking, research, writing, images, SEO blocks, Blogger posting, history. |
-| `.github/workflows/daily-post.yml` | Cloud schedule and manual run controls. |
+| `.github/workflows/daily-post.yml` | Cloud schedule (hourly at minute 7) and manual run controls. |
 | `data/posted.json` | History of posted topics. Committed after each successful post. |
 | `images/` | Saved post images, grouped by year and month. Committed with the history. |
 | `assets/fallback.png` | Fallback image used when a story has no usable image. |
