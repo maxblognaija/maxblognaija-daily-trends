@@ -2,9 +2,10 @@ name: Blogger hourly trending post
 
 on:
   schedule:
-    # Active scan every hour from 06:00 to 00:00 Lagos time (UTC+1).
-    # 05:00, 06:00, ... 23:00 UTC = 06:00, 07:00, ... 00:00 Lagos time.
-    - cron: "0 5-23 * * *"
+    # Active scan every hour from early morning to midnight Lagos time (UTC+1).
+    # 05:07, 06:07, ... 23:07 UTC = 06:07, 07:07, ... 00:07 Lagos time.
+    # The minute offset avoids GitHub's busiest minute at the top of the hour.
+    - cron: "7 5-23 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
