@@ -552,7 +552,7 @@ html.nav-open,html.search-open{overflow:hidden}
         <svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M4 7h16'/><path d='M4 12h16'/><path d='M4 17h10'/></svg>
       </button>
       <div class='brand-slot'>
-        <b:section class='brand-section' id='header' maxwidgets='1' name='Site Title' showaddelement='no'>
+        <b:section class='brand-section' id='header' name='Site Title' showaddelement='yes'>
           <b:widget id='Header1' locked='true' title='MaxBlogNaija' type='Header' version='2' visible='true'>
             <b:widget-settings>
               <b:widget-setting name='displayUrl'/>
@@ -642,7 +642,7 @@ html.nav-open,html.search-open{overflow:hidden}
   </div>
 
   <main id='main-content'>
-    <b:section class='main-section' id='main' maxwidgets='1' name='Main Content' preferred='yes' showaddelement='no'>
+    <b:section class='main-section' id='main' name='Main Content' preferred='yes' showaddelement='yes'>
       <b:widget id='Blog1' locked='false' title='Blog Posts' type='Blog' version='2' visible='true'>
         <b:widget-settings>
           <b:widget-setting name='showDateHeader'>false</b:widget-setting>
