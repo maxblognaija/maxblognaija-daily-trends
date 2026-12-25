@@ -65,7 +65,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           DRAFT_ONLY: ${{ inputs.draft && '1' || '0' }}
           TOPIC_OVERRIDE: ${{ inputs.topic }}
-        run: python main.py
+        run: python tools/apply_model_fallback.py && python main.py
 
       - name: Save posted-topic history and images
         if: ${{ !inputs.dry_run }}
