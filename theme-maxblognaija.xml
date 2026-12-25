@@ -9,23 +9,35 @@
   <b:if cond='data:view.isHomepage'>
     <title>MaxBlogNaija &#8212; Nigerian News, Trending Topics and Practical Guides</title>
   <b:else/>
-    <title><data:view.title.escaped/> | MaxBlogNaija</title>
+    <b:if cond='data:view.isLabelSearch'>
+      <title><data:view.search.label/> News, Explainers and Guides | MaxBlogNaija</title>
+    <b:else/>
+      <title><data:view.title.escaped/> | MaxBlogNaija</title>
+    </b:if>
   </b:if>
   <b:include data='blog' name='all-head-content'/>
 
   <!-- robots + description -->
-  <b:if cond='data:view.isSearch or data:view.isArchive or data:view.isError'>
-    <meta content='noindex, follow' name='robots'/>
-  <b:else/>
+  <b:if cond='data:view.isLabelSearch'>
     <meta content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' name='robots'/>
+  <b:else/>
+    <b:if cond='data:view.isSearch or data:view.isArchive or data:view.isError'>
+      <meta content='noindex, follow' name='robots'/>
+    <b:else/>
+      <meta content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' name='robots'/>
+    </b:if>
   </b:if>
   <b:if cond='data:view.isHomepage'>
     <meta content='MaxBlogNaija brings you the latest Nigerian news, trending topics, explainers and practical how-to guides in clear, simple English.' name='description'/>
   <b:else/>
-    <b:if cond='data:view.description'>
-      <meta expr:content='data:view.description.escaped' name='description'/>
+    <b:if cond='data:view.isLabelSearch'>
+      <meta expr:content='&quot;Browse the latest &quot; + data:view.search.label + &quot; news, explainers and practical guides from MaxBlogNaija.&quot;' name='description'/>
     <b:else/>
-      <meta content='Latest Nigerian news, trending topics, explainers and practical how-to guides from MaxBlogNaija.' name='description'/>
+      <b:if cond='data:view.description'>
+        <meta expr:content='data:view.description.escaped' name='description'/>
+      <b:else/>
+        <meta content='Latest Nigerian news, trending topics, explainers and practical how-to guides from MaxBlogNaija.' name='description'/>
+      </b:if>
     </b:if>
   </b:if>
 
@@ -313,19 +325,6 @@ html.nav-open,html.search-open{overflow:hidden}
 .btn-outline:hover{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .btn-solid{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.75rem 1.5rem;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:.85rem;font-weight:600;transition:opacity .2s}
 .btn-solid:hover{opacity:.85}
-.topics-band{background:var(--surface);border-block:1px solid var(--line);padding-block:clamp(2.2rem,5vw,3.4rem)}
-.topics-band .section-head{margin-bottom:1.4rem}
-.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.topic{display:flex;flex-direction:column;gap:.2rem;padding:1.05rem 1.15rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;transition:background .25s}
-.topic-name{font-family:var(--serif);font-size:1.16rem;font-weight:600;letter-spacing:-.015em;color:var(--ink);transition:color .2s}
-.topic-sub{font-size:.78rem;color:var(--muted);line-height:1.45}
-.topic:hover{background:var(--accent-soft)}
-.topic:hover .topic-name{color:var(--accent)}
-.about-band{padding-block:clamp(2.8rem,7vw,5rem)}
-.about-in{max-width:860px;margin-inline:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.1rem}
-.about-kicker{font-size:.7rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
-.about-quote{font-family:var(--serif);font-size:clamp(1.45rem,3.4vw,2.35rem);line-height:1.22;letter-spacing:-.02em;font-weight:500;color:var(--ink);max-width:26ch;text-wrap:balance}
-.about-in .read-link{margin-top:.3rem}
 
 /* ============ Footer ============ */
 .site-footer{background:var(--foot-bg);color:var(--foot-ink);padding-block:clamp(2.6rem,6vw,4rem) 1.6rem;font-size:.9rem}
@@ -337,6 +336,10 @@ html.nav-open,html.search-open{overflow:hidden}
 .foot-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:.62rem}
 .foot-list a{color:var(--foot-ink);text-decoration:none;font-size:.88rem;opacity:.86;transition:opacity .2s,color .2s}
 .foot-list a:hover{opacity:1;color:var(--accent)}
+.foot-social{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
+.foot-social a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid var(--foot-line);border-radius:999px;color:var(--foot-ink);transition:background .2s,border-color .2s,color .2s,transform .2s}
+.foot-social a:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-1px)}
+.foot-social svg{width:18px;height:18px}
 .foot-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1.5rem;margin-top:clamp(2rem,5vw,3rem);padding-top:1.25rem;border-top:1px solid var(--foot-line);color:var(--foot-muted);font-size:.76rem;letter-spacing:.02em}
 .foot-bottom a{color:inherit;text-decoration:none}
 .foot-bottom a:hover{color:var(--foot-ink)}
@@ -415,13 +418,19 @@ html.nav-open,html.search-open{overflow:hidden}
 .prose pre{background:var(--ink);color:var(--bg);border-radius:var(--r-sm);padding:1.15rem 1.25rem;overflow-x:auto;font-size:.86em;line-height:1.6;margin:1.8em 0}
 .prose pre code{background:none;border:0;padding:0;color:inherit;font-size:1em}
 .prose .breadcrumb{display:none}
-.prose .toc{margin:0 0 2rem;padding:1.2rem 1.4rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);font-family:var(--sans)}
-.prose .toc h2{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 .75rem;line-height:1.4}
-.prose .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem;line-height:1.45}
-.prose .toc ul ul{padding-left:1rem;margin:.15rem 0 .45rem;border-left:1px solid var(--line)}
-.prose .toc li{margin:.28rem 0;padding:0}
-.prose .toc a{color:var(--ink);text-decoration:none;transition:color .2s}
+.prose .toc{margin:0 0 2.2rem;padding:1.25rem 1.45rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);font-family:var(--sans)}
+.prose .toc.toc-long{max-height:62vh;overflow:auto}
+.prose .toc-title{font-family:var(--sans);font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 .85rem;line-height:1.4}
+.prose .toc ol,.prose .toc ul{list-style:none;padding:0;margin:0;font-size:.9rem;line-height:1.5}
+.prose .toc ol ol,.prose .toc ul ul,.prose .toc ul ol,.prose .toc ol ul{padding-left:1rem;margin:.15rem 0 .5rem;border-left:1px solid var(--line)}
+.prose .toc li{margin:.3rem 0;padding:0}
+.prose .toc a{color:var(--body);text-decoration:none;transition:color .2s;display:inline-block;padding:.08rem 0}
 .prose .toc a:hover{color:var(--accent);text-decoration:underline}
+.prose .toc-list{counter-reset:tocnum}
+.prose .toc-list>li{counter-increment:tocnum}
+.prose .toc-list>li>a{color:var(--ink);font-weight:600}
+.prose .toc-list>li>a::before{content:counter(tocnum,decimal-leading-zero);font-size:.68rem;font-weight:700;color:var(--accent);margin-right:.55rem;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.prose .toc-sub{font-size:.86rem}
 .post-tags{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:2.2rem}
 .tags-label{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:.25rem}
 .tag{display:inline-flex;align-items:center;min-height:34px;padding:.35rem .85rem;border:1px solid var(--line);border-radius:999px;font-size:.78rem;font-weight:500;color:var(--body);text-decoration:none;transition:border-color .2s,color .2s,background .2s}
@@ -499,7 +508,7 @@ html.nav-open,html.search-open{overflow:hidden}
 }
 @media (min-width:960px){
   .card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.4rem 1.9rem}
-  .foot-grid{grid-template-columns:1.6fr 1fr 1fr 1fr;gap:2.5rem}
+  .foot-grid{grid-template-columns:1.8fr 1fr 1fr;gap:2.5rem}
 }
 @media (min-width:1024px){
   .home-lead{grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:clamp(2rem,4vw,3.5rem)}
@@ -583,7 +592,7 @@ html.nav-open,html.search-open{overflow:hidden}
         <a class='nav-link' href='/search/label/Health'>Health</a>
         <a class='nav-link' href='/search/label/Pharmacy'>Pharmacy</a>
         <a class='nav-link' href='/search/label/How%20To'>How-To</a>
-        <a class='nav-link' href='/search/label/Education'>Education</a>
+        <a class='nav-link' href='/p/pharmacy-students-hub.html'>Student Hub</a>
         <a class='nav-link' href='/p/about-us.html'>About</a>
       </div>
     </nav>
@@ -604,7 +613,7 @@ html.nav-open,html.search-open{overflow:hidden}
       <a class='drawer-link' href='/search/label/Health'><span>Health</span><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
       <a class='drawer-link' href='/search/label/Pharmacy'><span>Pharmacy</span><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
       <a class='drawer-link' href='/search/label/How%20To'><span>How-To</span><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
-      <a class='drawer-link' href='/search/label/Education'><span>Education</span><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
+      <a class='drawer-link' href='/p/pharmacy-students-hub.html'><span>Student Hub</span><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
       <a class='drawer-link' href='/p/about-us.html'><span>About us</span><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
       <a class='drawer-link' href='/p/contact-us.html'><span>Contact</span><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
     </nav>
@@ -689,6 +698,7 @@ html.nav-open,html.search-open{overflow:hidden}
 
               <!-- Lead story + top stories -->
               <div class='wrap home-lead'>
+                <span hidden='hidden' id='dbgPostCount'><data:posts.size/></span>
                 <b:loop index='i' values='data:posts' var='post'>
                   <b:if cond='data:i == 0'>
                     <article class='lead'>
@@ -775,35 +785,6 @@ html.nav-open,html.search-open{overflow:hidden}
                 </b:if>
               </section>
 
-              <!-- Topics -->
-              <section aria-labelledby='topicsHead' class='topics-band'>
-                <div class='wrap'>
-                  <div class='section-head'>
-                    <h2 class='section-title' id='topicsHead'>Browse by topic</h2>
-                    <a class='section-link' href='/search'>All stories <svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
-                  </div>
-                  <div class='topic-grid'>
-                    <a class='topic' href='/search/label/News'><span class='topic-name'>News</span><span class='topic-sub'>Breaking news and daily updates</span></a>
-                    <a class='topic' href='/search/label/Nigeria%20Trends'><span class='topic-name'>Nigeria Trends</span><span class='topic-sub'>What the country is talking about</span></a>
-                    <a class='topic' href='/search/label/Politics'><span class='topic-name'>Politics</span><span class='topic-sub'>Power, policy and public life</span></a>
-                    <a class='topic' href='/search/label/Health'><span class='topic-name'>Health</span><span class='topic-sub'>Symptoms, prevention and everyday care</span></a>
-                    <a class='topic' href='/search/label/Pharmacy'><span class='topic-name'>Pharmacy</span><span class='topic-sub'>Medicines and how drugs work</span></a>
-                    <a class='topic' href='/search/label/Healthy%20Living'><span class='topic-name'>Healthy Living</span><span class='topic-sub'>Daily habits for a stronger body</span></a>
-                    <a class='topic' href='/search/label/Natural%20Remedies'><span class='topic-name'>Natural Remedies</span><span class='topic-sub'>Home care and natural options</span></a>
-                    <a class='topic' href='/search/label/How%20To'><span class='topic-name'>How-To</span><span class='topic-sub'>Step-by-step practical guides</span></a>
-                    <a class='topic' href='/search/label/Education'><span class='topic-name'>Education</span><span class='topic-sub'>Schools, exams and learning</span></a>
-                  </div>
-                </div>
-              </section>
-
-              <!-- About -->
-              <section class='about-band'>
-                <div class='wrap about-in'>
-                  <p class='about-kicker'>About MaxBlogNaija</p>
-                  <p class='about-quote'>We turn the stories Nigerians are talking about into clear, useful reporting, with the context to understand what happens next.</p>
-                  <a class='read-link' href='/p/about-us.html'>Our editorial standards <svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24'><path d='M5 12h14'/><path d='m13 6 6 6-6 6'/></svg></a>
-                </div>
-              </section>
             </b:if>
           <b:else/>
             <b:if cond='data:view.isSingleItem'>
@@ -1280,18 +1261,6 @@ html.nav-open,html.search-open{overflow:hidden}
           <p>Clear, independent reporting on the stories shaping Nigeria and the world: news, trends, health and practical how-to guides.</p>
         </div>
         <div>
-          <h2 class='foot-h'>Sections</h2>
-          <ul class='foot-list'>
-            <li><a href='/search/label/News'>News</a></li>
-            <li><a href='/search/label/Nigeria%20Trends'>Nigeria Trends</a></li>
-            <li><a href='/search/label/Politics'>Politics</a></li>
-            <li><a href='/search/label/Health'>Health</a></li>
-            <li><a href='/search/label/Pharmacy'>Pharmacy</a></li>
-            <li><a href='/search/label/How%20To'>How-To</a></li>
-            <li><a href='/search/label/Education'>Education</a></li>
-          </ul>
-        </div>
-        <div>
           <h2 class='foot-h'>Company</h2>
           <ul class='foot-list'>
             <li><a href='/p/about-us.html'>About us</a></li>
@@ -1303,11 +1272,11 @@ html.nav-open,html.search-open{overflow:hidden}
         </div>
         <div>
           <h2 class='foot-h'>Follow</h2>
-          <ul class='foot-list'>
-            <li><a href='https://www.facebook.com/maxblognaij/' rel='noopener' target='_blank'>Facebook</a></li>
-            <li><a href='https://www.instagram.com/Maxblognaija' rel='noopener' target='_blank'>Instagram</a></li>
-            <li><a href='https://www.youtube.com/@Maxblognaija' rel='noopener' target='_blank'>YouTube</a></li>
-            <li><a href='mailto:maxblognaija@gmail.com'>Email us</a></li>
+          <ul class='foot-social'>
+            <li><a aria-label='MaxBlogNaija on Facebook' href='https://www.facebook.com/maxblognaij/' rel='noopener' target='_blank'><svg aria-hidden='true' fill='currentColor' viewBox='0 0 24 24'><path d='M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v6h3v-6h2.5l.5-3H13v-2c0-.6.4-1 1-1Z'/></svg></a></li>
+            <li><a aria-label='MaxBlogNaija on Instagram' href='https://www.instagram.com/Maxblognaija' rel='noopener' target='_blank'><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.8' viewBox='0 0 24 24'><rect height='18' rx='5' width='18' x='3' y='3'/><circle cx='12' cy='12' r='4'/><circle cx='17.2' cy='6.8' fill='currentColor' r='1' stroke='none'/></svg></a></li>
+            <li><a aria-label='MaxBlogNaija on YouTube' href='https://www.youtube.com/@Maxblognaija' rel='noopener' target='_blank'><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><rect height='13' rx='4' width='19' x='2.5' y='5.5'/><path d='m10 9.5 5 2.5-5 2.5Z' fill='currentColor' stroke='none'/></svg></a></li>
+            <li><a aria-label='Email MaxBlogNaija' href='mailto:maxblognaija@gmail.com'><svg aria-hidden='true' fill='none' stroke='currentColor' stroke-linejoin='round' stroke-width='1.8' viewBox='0 0 24 24'><rect height='14' rx='2' width='18' x='3' y='5'/><path d='m3 7 9 6 9-6'/></svg></a></li>
           </ul>
         </div>
       </div>
@@ -1528,6 +1497,80 @@ html.nav-open,html.search-open{overflow:hidden}
       var half=Math.ceil(links.length/2);
       for(var ti=half; ti<links.length; ti++){ links[ti].setAttribute('tabindex','-1'); links[ti].setAttribute('aria-hidden','true'); }
       ticker.classList.add('is-marquee');
+    }
+
+    /* ---------- Table of contents (built from the heading hierarchy) ---------- */
+    var postBody=doc.querySelector('.prose.post-body');
+    if(postBody){
+      var slugify=function(s){
+        var out=String(s||'').toLowerCase().replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-').replace(/-+/g,'-').slice(0,60);
+        return out || 'section';
+      };
+      var oldToc=postBody.querySelector('.toc');
+      var heads=[];
+      var allHeads=postBody.querySelectorAll('h2,h3,h4');
+      for(var hi=0; hi<allHeads.length; hi++){
+        var hel=allHeads[hi];
+        if(hel.closest && hel.closest('.toc')) continue;
+        heads.push(hel);
+      }
+      if(oldToc && oldToc.parentNode) oldToc.parentNode.removeChild(oldToc);
+      if(heads.length >= 2){
+        var usedIds={};
+        var ensureId=function(el){
+          var id=el.getAttribute('id');
+          if(!id){
+            var base=slugify(el.textContent||'');
+            var s=base, n=2;
+            while(usedIds[s] || doc.getElementById(s)){ s=base+'-'+n; n++; }
+            id=s; el.setAttribute('id', id);
+          }
+          usedIds[id]=true;
+          return id;
+        };
+        var minLevel=6;
+        for(var mi=0; mi<heads.length; mi++){
+          var lv=parseInt(heads[mi].tagName.charAt(1),10);
+          if(lv<minLevel) minLevel=lv;
+        }
+        var tocNav=doc.createElement('nav');
+        tocNav.className='toc';
+        tocNav.setAttribute('aria-label','Table of contents');
+        var tocTitle=doc.createElement('p');
+        tocTitle.className='toc-title';
+        tocTitle.textContent='In this article';
+        tocNav.appendChild(tocTitle);
+        var tocRoot=doc.createElement('ol');
+        tocRoot.className='toc-list';
+        tocNav.appendChild(tocRoot);
+        var stack=[{level:minLevel, list:tocRoot}];
+        for(var ti=0; ti<heads.length; ti++){
+          var hh=heads[ti];
+          var level=parseInt(hh.tagName.charAt(1),10);
+          if(level<minLevel) level=minLevel;
+          while(stack.length>1 && stack[stack.length-1].level>level) stack.pop();
+          if(stack[stack.length-1].level<level){
+            var parentLi=stack[stack.length-1].list.lastElementChild;
+            if(!parentLi){ parentLi=doc.createElement('li'); stack[stack.length-1].list.appendChild(parentLi); }
+            var subList=doc.createElement('ol');
+            subList.className='toc-sub';
+            parentLi.appendChild(subList);
+            stack.push({level:level, list:subList});
+          }
+          var tocLi=doc.createElement('li');
+          var tocA=doc.createElement('a');
+          tocA.href='#'+ensureId(hh);
+          tocA.textContent=(hh.textContent||'').replace(/\s+/g,' ').trim();
+          tocLi.appendChild(tocA);
+          stack[stack.length-1].list.appendChild(tocLi);
+        }
+        if(heads.length>24) tocNav.className='toc toc-long';
+        var first=heads[0];
+        var anchor=first;
+        while(anchor.parentNode && anchor.parentNode!==postBody) anchor=anchor.parentNode;
+        if(anchor.parentNode===postBody) postBody.insertBefore(tocNav, anchor);
+        else postBody.insertBefore(tocNav, first);
+      }
     }
 
     /* ---------- Share + copy ---------- */
