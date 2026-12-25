@@ -1,1 +1,83 @@
-WORKFLOW_CONTENT_PLACEHOLDER
+name: Blogger hourly trending post
+
+on:
+  schedule:
+    # Active scan every hour from early morning to midnight Lagos time (UTC+1).
+    # 05:07, 06:07, ... 23:07 UTC = 06:07, 07:07, ... 00:07 Lagos time.
+    # The minute offset avoids GitHub's busiest minute at the top of the hour.
+    - cron: "7 5-23 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only: generate the article but do not post it"
+        type: boolean
+        default: false
+      draft:
+        description: "Create a Blogger draft instead of publishing live"
+        type: boolean
+        default: false
+      topic:
+        description: "Optional topic override (leave empty to pick automatically)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blogger-hourly-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Generate and post (or preview)
+        env:
+          PYTHONUNBUFFERED: "1"
+          BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID || '2434815702764895394' }}
+          SITE_NAME: ${{ vars.SITE_NAME || 'MaxBlogNaija' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://www.maxblognaija.com.ng/' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.6-flash' }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          # Scheduled runs always publish live. Use the manual "draft" input to test safely.
+          PUBLISH_MODE: publish
+          IMAGE_BASE_URL: ${{ vars.IMAGE_BASE_URL || 'https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/' }}
+          TRENDS_GEO: ${{ vars.TRENDS_GEO || 'NG' }}
+          PREFER_LOCAL: ${{ vars.PREFER_LOCAL || 'true' }}
+          TOPIC_INCLUDE: ${{ vars.TOPIC_INCLUDE }}
+          TOPIC_EXCLUDE: ${{ vars.TOPIC_EXCLUDE }}
+          HISTORY_DAYS: ${{ vars.HISTORY_DAYS || '21' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          DRAFT_ONLY: ${{ inputs.draft && '1' || '0' }}
+          TOPIC_OVERRIDE: ${{ inputs.topic }}
+        run: python tools/apply_model_fallback.py && python tools/apply_image_changes.py && python main.py
+
+      - name: Save posted-topic history and images
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/posted.json
+          if [ -d images ]; then git add images; fi
+          if git diff --cached --quiet; then
+            echo "No history or image change to save."
+            exit 0
+          fi
+          git commit -m "Update posts $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
