@@ -285,6 +285,26 @@
       "source_images": 2,
       "ai_images": 0,
       "generated_at": "2026-12-31T15:51:58+00:00"
+    },
+    {
+      "date": "2026-12-31",
+      "topic": "nelfund",
+      "key": "nelfund",
+      "source_kind": "trend",
+      "coverage": 100,
+      "article_title": "NELFUND Student Loan Updates: Over N400bn Disbursed as Deadline Extends to 2027",
+      "post_id": "6394215173621638807",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/nelfund-student-loan-updates-over.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-165130-nelfund.webp",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-165130-nelfund.webp",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-165130-nelfund-2.webp"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2026-12-31T16:51:46+00:00"
     }
   ]
 }
