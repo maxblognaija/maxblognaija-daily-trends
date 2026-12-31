@@ -129,6 +129,26 @@
       "source_images": 1,
       "ai_images": 0,
       "generated_at": "2026-12-31T05:56:43+00:00"
+    },
+    {
+      "date": "2026-12-31",
+      "topic": "new year's eve",
+      "key": "new year s eve",
+      "source_kind": "trend",
+      "coverage": 100,
+      "article_title": "Navigating New Year's Eve 2026: Celebrations, Pressure, and Staying Safe",
+      "post_id": "9190672094571037644",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/navigating-new-years-eve-2026.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-070946-new-year-s-eve.jpg",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-070946-new-year-s-eve.jpg",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-070946-new-year-s-eve.webp"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2026-12-31T07:10:04+00:00"
     }
   ]
 }
