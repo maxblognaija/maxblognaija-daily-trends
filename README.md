@@ -8,6 +8,7 @@ It runs fully in the cloud with GitHub Actions. Your computer can be off.
 - **Blogger blog ID:** `2434815702764895394`
 - **Schedule:** active scan every hour from 06:07 to 00:07 Lagos time (19 runs a day)
 - **Writing:** Google Gemini API (`gemini-3.6-flash`)
+- **Images:** 2 to 3 images per post: up to 2 images from the post's source articles, plus images generated with Google Nano Banana on the Gemini API
 - **Publishing:** Google Blogger API v3, live by default
 - **Topics:** any trending topic, including health topics, with a focus on low-coverage "how to" searches.
 
@@ -16,12 +17,12 @@ It runs fully in the cloud with GitHub Actions. Your computer can be off.
 1. Scans Google Trends for Nigeria, Google News top stories and Google Autocomplete "how to" searches for Nigeria.
 2. Removes excluded topics and topics posted in the last 21 days.
 3. Checks Google News for each shortlisted topic. Topics with fewer matching news results score higher, because they have less competition. "How to" topics and Nigerian topics get an extra bonus.
-4. Fetches related headlines and longer text extracts from the source articles for research. Google News is tried first; Bing News is used when Google News is unavailable.
+4. Fetches related headlines and longer text extracts from the source articles for research. Google News is tried first; Bing News is used when Google News is unavailable. Google News RSS links are resolved to the publisher page so the source page can be read and its images can be collected.
 5. Asks Gemini to write a detailed 1200 to 1800 word article with H2 and H3 headings, lists and a practical structure.
-6. Finds a related image (article image, then Google Trends picture, then the MaxBlogNaija fallback image) and saves it in the repository.
+6. Builds 2 to 3 images per post and saves them in the repository: up to 2 images from the source articles (one per article), then Google Nano Banana images from the Gemini API to fill the post to 3 images. Every post gets at least 1 AI-generated image, and a post with no source image gets 3 generated images. If fewer than 2 images are ready, the run tries Google Trends, Wikimedia Commons and the MaxBlogNaija fallback image.
 7. Builds an automatic table of contents with anchor links, meta tags, NewsArticle schema, BreadcrumbList schema and a visible breadcrumb trail.
-8. Publishes the post live on Blogger. The live post URL is added to the meta tags, schema and breadcrumbs.
-9. Saves the topic, image URL and post details to `data/posted.json` and commits the history and image to GitHub.
+8. Publishes the post live on Blogger with all post images. The live post URL is added to the meta tags, schema and breadcrumbs.
+9. Saves the topic, image URLs and post details to `data/posted.json` and commits the history and images to GitHub.
 
 If no suitable new topic is available, the run ends successfully without a post.
 If one topic fails, it tries the next ranked topic.
@@ -58,7 +59,8 @@ Optional **repository variables** under the same page, **Variables** tab:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `GEMINI_MODEL` | `gemini-3.6-flash` | Gemini model ID. |
+| `GEMINI_MODEL` | `gemini-3.6-flash` | Gemini text model ID. |
+| `GEMINI_IMAGE_MODEL` | `gemini-nano-banana-3` | Gemini image model ID for Google Nano Banana. Falls back to `gemini-nano-banana-2.1` and `gemini-2.5-flash-image` if the model is not available or the quota is exhausted. |
 | `TRENDS_GEO` | `NG` | Google Trends country code. |
 | `PREFER_LOCAL` | `true` | Give Nigerian-angle topics a ranking bonus. |
 | `TOPIC_INCLUDE` | empty | Comma-separated words. Only topics containing one of them are eligible. |
@@ -141,7 +143,7 @@ python -m unittest discover -s tests -v
 - The writer is told to use only the collected research for current facts and not to invent quotes, numbers, events or steps.
 - Current AI-generated articles can still contain mistakes. Read the first few posts and check the source list.
 - Google News result counts are a proxy for competition, not a full web search result count. Google does not offer a free public result-count API.
-- Images are downloaded from the story's article preview or Google Trends. If no image is found, the fallback image is used. Check that the image credit is acceptable for your blog.
+- Each post gets 2 to 3 images: up to 2 from the source articles and 1 to 3 generated with Google Nano Banana on the Gemini API (marked as AI-generated in the image caption). Source images show the source name as credit. If an image credit is not acceptable for your blog, adjust the source or image settings. Image generation uses extra Gemini API quota for every post (up to 3 image requests per post).
 - Blogger's API cannot set the per-post Search Description field. The post includes a meta description tag, Open Graph tags, Twitter Card tags, NewsArticle schema, BreadcrumbList schema and a breadcrumb trail in the post HTML. Blogger may strip or keep some tags when it renders the post. Check the first live post's page source.
 - Scheduled GitHub Actions runs can be delayed at busy times. A run may rarely be skipped. Use the manual **Run workflow** button if a slot has no run.
 - The history commit keeps the repository active. For public repositories, GitHub may disable schedules after 60 days without repository activity.

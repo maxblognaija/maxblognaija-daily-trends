@@ -1,3 +1,4 @@
+import base64
 import json
 import unittest
 from datetime import date, datetime, timezone
@@ -353,6 +354,166 @@ class ImageTests(unittest.TestCase):
             self.assertTrue(rel.startswith("images/2026/12/20261225-050007-nnpc-indorama-deal"))
             self.assertTrue(rel.endswith(".jpg"))
             self.assertTrue((Path(tmp) / rel.removeprefix("images/")).exists())
+
+    def test_ai_image_goal_keeps_two_to_three_images_per_post(self):
+        self.assertEqual(main.ai_image_goal(0), 3)
+        self.assertEqual(main.ai_image_goal(1), 2)
+        self.assertEqual(main.ai_image_goal(2), 1)
+        self.assertEqual(main.ai_image_goal(3), 1)
+        self.assertEqual(main.MIN_POST_IMAGES, 2)
+        self.assertEqual(main.TARGET_POST_IMAGES, 3)
+
+    def test_build_ai_image_prompt_has_story_and_rules(self):
+        article = main.Article("Measles cases rise", "Cases rise in the US.", ("Health",), "<p>Body</p>", 1)
+        news = [main.NewsItem("Measles update", "CDC", "https://example.com/a")]
+        prompt = main.build_ai_image_prompt("measles", article, news, variant=1)
+        self.assertIn("Measles cases rise", prompt)
+        self.assertIn("Health", prompt)
+        self.assertIn("16:9", prompt)
+        self.assertIn("any text", prompt.lower())
+        self.assertIn("different", prompt.lower())
+
+    def test_extract_gemini_image_reads_inline_data(self):
+        raw = b"\x89PNG\r\n\x1a\n" + b"0" * 1200
+        encoded = base64.b64encode(raw).decode()
+        data = {"candidates": [{"content": {"parts": [
+            {"thought": True, "inlineData": {"mimeType": "image/png", "data": encoded}},
+            {"inlineData": {"mimeType": "image/png", "data": encoded}},
+        ]}}]}
+        image, ext = main.extract_gemini_image(data)
+        self.assertEqual(image, raw)
+        self.assertEqual(ext, ".png")
+
+    def test_extract_gemini_image_reports_block_and_missing_image(self):
+        with self.assertRaises(main.GenerationError):
+            main.extract_gemini_image({"promptFeedback": {"blockReason": "SAFETY"}})
+        with self.assertRaises(main.GenerationError):
+            main.extract_gemini_image({"candidates": [{"finishReason": "IMAGE_SAFETY",
+                                                         "content": {"parts": [{"text": "no image"}]}}]})
+
+    def test_generate_ai_image_falls_back_on_missing_model(self):
+        raw = b"\xff\xd8\xff\xe0" + b"0" * 1200
+        encoded = base64.b64encode(raw).decode()
+        calls = []
+
+        def fake_request(url, **kwargs):
+            calls.append(url)
+            if len(calls) == 1:
+                raise main.HttpError("HTTP 404", status=404)
+            return {"candidates": [{"content": {"parts": [
+                {"inlineData": {"mimeType": "image/jpeg", "data": encoded}}]}}]}
+
+        original = main.request_json
+        main.request_json = fake_request
+        try:
+            image, ext = main.generate_ai_image("key", "prompt", model="missing-model")
+        finally:
+            main.request_json = original
+        self.assertEqual(image, raw)
+        self.assertEqual(ext, ".jpg")
+        self.assertIn("missing-model", calls[0])
+        self.assertIn(main.IMAGE_MODEL_FALLBACKS[0], calls[1])
+
+    def test_generate_ai_image_falls_back_on_quota_error(self):
+        raw = b"\xff\xd8\xff\xe0" + b"0" * 1200
+        encoded = base64.b64encode(raw).decode()
+        calls = []
+
+        def fake_request(url, **kwargs):
+            calls.append(url)
+            if len(calls) == 1:
+                raise main.HttpError("HTTP 429", status=429)
+            return {"candidates": [{"content": {"parts": [
+                {"inlineData": {"mimeType": "image/jpeg", "data": encoded}}]}}]}
+
+        original = main.request_json
+        main.request_json = fake_request
+        try:
+            image, _ext = main.generate_ai_image("key", "prompt", model="gemini-nano-banana-3")
+        finally:
+            main.request_json = original
+        self.assertEqual(image, raw)
+        self.assertIn("gemini-nano-banana-3", calls[0])
+        self.assertIn("gemini-nano-banana-2.1", calls[1])
+
+    def test_google_news_decode_helpers(self):
+        page = '<c-wiz><div data-n-a-id="ABC" data-n-a-ts="1798663014" data-n-a-sg="SIG"></div></c-wiz>'
+        self.assertEqual(main.parse_google_news_decode_attrs(page), ("ABC", "1798663014", "SIG"))
+        self.assertTrue(main.is_google_news_link("https://news.google.com/rss/articles/ABC?oc=5"))
+        self.assertFalse(main.is_google_news_link("https://example.com/articles/ABC"))
+        form = main.build_google_news_decode_form("ABC", "1798663014", "SIG")
+        self.assertIn("garturlreq", form["f.req"])
+        self.assertIn("Fbv4je", form["f.req"])
+        raw = ')]}\'\n\n[["wrb.fr","Fbv4je","[\\"garturlres\\",\\"https://example.com/story\\",1]",null,null,null,"0"]]'
+        self.assertEqual(main.extract_google_news_decoded_url(raw), "https://example.com/story")
+        self.assertEqual(main.extract_google_news_decoded_url("no url here"), "")
+
+    def test_decode_google_news_url_uses_page_signature_and_batchexecute(self):
+        calls = []
+        raw = ')]}\'\n\n[["wrb.fr","Fbv4je","[\\"garturlres\\",\\"https://publisher.example/story\\",1]",null,null,null,"0"]]'.encode()
+
+        def fake_http(url, **kwargs):
+            calls.append((url, kwargs.get("method", "GET")))
+            if "batchexecute" in url:
+                return raw
+            return b'<div data-n-a-id="ABC" data-n-a-ts="1798663014" data-n-a-sg="SIG"></div>'
+
+        original = main.http_request
+        main.http_request = fake_http
+        main._GOOGLE_NEWS_URL_CACHE.clear()
+        try:
+            url = "https://news.google.com/rss/articles/ABC?oc=5"
+            self.assertEqual(main.decode_google_news_url(url), "https://publisher.example/story")
+            self.assertEqual(main.decode_google_news_url(url), "https://publisher.example/story")
+        finally:
+            main.http_request = original
+            main._GOOGLE_NEWS_URL_CACHE.clear()
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0][1], "GET")
+        self.assertEqual(calls[1][1], "POST")
+
+    def test_resolve_news_source_url_falls_back_to_bing_title_search(self):
+        item = main.NewsItem("Ask your doctor: How prescription drug ads took over the US airwaves",
+                             "Medical Xpress", "https://news.google.com/rss/articles/ABC?oc=5")
+        original_decode = main.decode_google_news_url
+        original_bing = main.fetch_bing_news
+        main.decode_google_news_url = lambda url: url
+        main.fetch_bing_news = lambda query, limit=5, cc="NG": ([main.NewsItem(
+            item.title, "Seattle Times", "https://www.seattletimes.com/business/drug-ads/")], 1)
+        main._GOOGLE_NEWS_URL_CACHE.clear()
+        try:
+            self.assertEqual(main.resolve_news_source_url(item),
+                             "https://www.seattletimes.com/business/drug-ads/")
+        finally:
+            main.decode_google_news_url = original_decode
+            main.fetch_bing_news = original_bing
+            main._GOOGLE_NEWS_URL_CACHE.clear()
+
+    def test_find_source_images_takes_one_image_per_source_page(self):
+        pages = {
+            "https://news.example/a": (b'<meta property="og:image" content="https://cdn.example/a1.jpg">'
+                                       b'<img src="https://cdn.example/a2.jpg">'),
+            "https://news.example/b": b'<meta property="og:image" content="https://cdn.example/b1.jpg">',
+            "https://news.example/c": b'<meta property="og:image" content="https://cdn.example/c1.jpg">',
+        }
+
+        def fake_http(url, **kwargs):
+            return pages[url]
+
+        def fake_download(url):
+            return b"\xff\xd8\xff\xe0" + b"0" * 1200, ".jpg"
+
+        original_http, original_download = main.http_request, main.download_image
+        main.http_request, main.download_image = fake_http, fake_download
+        try:
+            news = [main.NewsItem("A", "Source A", "https://news.example/a"),
+                    main.NewsItem("B", "Source B", "https://news.example/b"),
+                    main.NewsItem("C", "Source C", "https://news.example/c")]
+            found = main.find_source_images(news, max_images=2)
+        finally:
+            main.http_request, main.download_image = original_http, original_download
+        self.assertEqual(len(found), 2)
+        self.assertEqual([credit for _, _, credit in found], ["Source A", "Source B"])
 
 
 class PublishingTests(unittest.TestCase):
