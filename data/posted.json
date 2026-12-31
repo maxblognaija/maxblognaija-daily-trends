@@ -324,6 +324,26 @@
       "source_images": 0,
       "ai_images": 0,
       "generated_at": "2026-12-31T17:50:02+00:00"
+    },
+    {
+      "date": "2026-12-31",
+      "topic": "pete edochie",
+      "key": "pete edochie",
+      "source_kind": "trend",
+      "coverage": 100,
+      "article_title": "Pete Edochie: Remembering the Nollywood Icon and 2026 Tributes",
+      "post_id": "8127096540301126386",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/pete-edochie-remembering-nollywood-icon.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-184940-pete-edochie.png",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-184940-pete-edochie.png",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-184940-pete-edochie.webp"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2026-12-31T18:49:58+00:00"
     }
   ]
 }
