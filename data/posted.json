@@ -305,6 +305,25 @@
       "source_images": 2,
       "ai_images": 0,
       "generated_at": "2026-12-31T16:51:46+00:00"
+    },
+    {
+      "date": "2026-12-31",
+      "topic": "Nasty spyware is stealing passwords from thousands of iPhones - here's how to keep yours safe",
+      "key": "nasty spyware is stealing passwords from thousands of iphones here s how to keep yours safe",
+      "source_kind": "top_story",
+      "coverage": 8,
+      "article_title": "Spyware Stealing iPhone Passwords: How to Keep Your Device and Accounts Safe",
+      "post_id": "2511413290668526103",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/spyware-stealing-iphone-passwords-how.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png"
+      ],
+      "source_images": 0,
+      "ai_images": 0,
+      "generated_at": "2026-12-31T17:50:02+00:00"
     }
   ]
 }
