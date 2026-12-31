@@ -109,6 +109,26 @@
       "mode": "published",
       "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png",
       "generated_at": "2026-12-25T06:21:03+00:00"
+    },
+    {
+      "date": "2026-12-31",
+      "topic": "2027: S’west farmers endorse Tinubu, cite agricultural policy gains",
+      "key": "2027 swest farmers endorse tinubu cite agricultural policy gains",
+      "source_kind": "top_story",
+      "coverage": 2,
+      "article_title": "Southwest Farmers Endorse President Tinubu for 2027 Re-Election Bid",
+      "post_id": "4395202833210725952",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/southwest-farmers-endorse-president.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-055613-2027-swest-farmers-endorse-tinubu-cite-agricultural-policy-g.webp",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-055613-2027-swest-farmers-endorse-tinubu-cite-agricultural-policy-g.webp",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-055642-2027-swest-farmers-endorse-tinubu-cite-agricultural-policy-g.webp"
+      ],
+      "source_images": 1,
+      "ai_images": 0,
+      "generated_at": "2026-12-31T05:56:43+00:00"
     }
   ]
 }
