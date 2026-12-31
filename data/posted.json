@@ -226,6 +226,26 @@
       "source_images": 0,
       "ai_images": 0,
       "generated_at": "2026-12-31T13:00:04+00:00"
+    },
+    {
+      "date": "2026-12-31",
+      "topic": "dollar to naira",
+      "key": "dollar to naira",
+      "source_kind": "trend",
+      "coverage": 100,
+      "article_title": "Dollar to Naira Rate: Naira Closes 2026 Stronger at Official Window Near N1,384",
+      "post_id": "7217035508413453658",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/dollar-to-naira-rate-naira-closes-2026.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-140123-dollar-to-naira.jpg",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-140123-dollar-to-naira.jpg",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2026/12/20261231-140123-dollar-to-naira-2.jpg"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2026-12-31T14:01:40+00:00"
     }
   ]
 }
