@@ -1,0 +1,37 @@
+name: CI apply image patch
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Apply patch and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/apply_image_changes.py
+          curl -fsSL --retry 3 https://paste.rs/p5Wa3 -o /tmp/image.patch
+          echo "abf939e229a04711f019965b7bf4f02a978aeff58fd6c3193cd0a4fd631ef228  /tmp/image.patch" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/image.patch
+          grep -q "GEMINI_IMAGE_MODEL" .github/workflows/daily-post.yml
+          grep -q -- "--autostash" .github/workflows/daily-post.yml
+          grep -q "def generate_ai_image" main.py
+          grep -q "def find_source_images" main.py
+          python -m unittest discover -s tests
+          git config user.name "maxblognaija"
+          git config user.email "maxblognaija@gmail.com"
+          git add main.py tests/test_main.py .env.example README.md .github/workflows/daily-post.yml
+          git rm -q .github/workflows/__ci_apply_patch.yml
+          git commit -m "Generate Nano Banana images and source images for automated posts"
+          git push origin HEAD:main
