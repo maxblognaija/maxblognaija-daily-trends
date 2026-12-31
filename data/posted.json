@@ -188,6 +188,25 @@
       "source_images": 2,
       "ai_images": 0,
       "generated_at": "2026-12-31T10:52:31+00:00"
+    },
+    {
+      "date": "2026-12-31",
+      "topic": "Giwa-Osagie calls for regulation of IVF practice in Nigeria",
+      "key": "giwa osagie calls for regulation of ivf practice in nigeria",
+      "source_kind": "top_story",
+      "coverage": 3,
+      "article_title": "Giwa-Osagie Calls for Regulation of IVF Practice in Nigeria",
+      "post_id": "3022751842623253950",
+      "post_url": "https://www.maxblognaija.com.ng/2026/12/giwa-osagie-calls-for-regulation-of-ivf.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png"
+      ],
+      "source_images": 0,
+      "ai_images": 0,
+      "generated_at": "2026-12-31T11:48:45+00:00"
     }
   ]
 }
