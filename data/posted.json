@@ -422,6 +422,26 @@
       "source_images": 1,
       "ai_images": 0,
       "generated_at": "2026-12-31T23:40:08+00:00"
+    },
+    {
+      "date": "2027-01-01",
+      "topic": "how to fix generator rope",
+      "key": "how to fix generator rope",
+      "source_kind": "howto",
+      "coverage": 9,
+      "article_title": "How to Fix a Broken Generator Starter Rope: Step-by-Step Guide",
+      "post_id": "1602602645301367273",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/how-to-fix-broken-generator-starter.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270101-055908-how-to-fix-generator-rope.jpg",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270101-055908-how-to-fix-generator-rope.jpg",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270101-055937-how-to-fix-generator-rope.jpg"
+      ],
+      "source_images": 1,
+      "ai_images": 0,
+      "generated_at": "2027-01-01T05:59:39+00:00"
     }
   ]
 }
