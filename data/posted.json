@@ -442,6 +442,26 @@
       "source_images": 1,
       "ai_images": 0,
       "generated_at": "2027-01-01T05:59:39+00:00"
+    },
+    {
+      "date": "2027-01-01",
+      "topic": "mtn group",
+      "key": "mtn group",
+      "source_kind": "trend",
+      "coverage": 100,
+      "article_title": "MTN Nigeria to Pay N754 Billion for MAFAB Spectrum Following NCC Approval",
+      "post_id": "890434024631006508",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/mtn-nigeria-to-pay-n754-billion-for.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270101-085441-mtn-group.webp",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270101-085441-mtn-group.webp",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270101-085441-mtn-group.jpg"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2027-01-01T08:54:58+00:00"
     }
   ]
 }
