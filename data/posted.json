@@ -619,6 +619,25 @@
       "source_images": 1,
       "ai_images": 0,
       "generated_at": "2027-01-01T19:49:06+00:00"
+    },
+    {
+      "date": "2027-01-01",
+      "topic": "how to print nin slip",
+      "key": "how to print nin slip",
+      "source_kind": "howto",
+      "coverage": 48,
+      "article_title": "How to Download and Print Your Official NIN Slip Free: Step-by-Step Guide",
+      "post_id": "6934048516091299267",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/how-to-download-and-print-your-official.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png"
+      ],
+      "source_images": 0,
+      "ai_images": 0,
+      "generated_at": "2027-01-01T22:40:40+00:00"
     }
   ]
 }
