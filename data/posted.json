@@ -561,6 +561,25 @@
       "source_images": 1,
       "ai_images": 0,
       "generated_at": "2027-01-01T14:53:38+00:00"
+    },
+    {
+      "date": "2027-01-01",
+      "topic": "How to Develop a 12-Month Humanitarian Fundraising Strategy Amid Declining International Aid",
+      "key": "how to develop a 12 month humanitarian fundraising strategy amid declining international aid",
+      "source_kind": "top_story",
+      "coverage": 24,
+      "article_title": "How to Develop a 12-Month Humanitarian Fundraising Strategy Amid Aid Cuts",
+      "post_id": "9080589375104405855",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/how-to-develop-12-month-humanitarian.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png"
+      ],
+      "source_images": 0,
+      "ai_images": 0,
+      "generated_at": "2027-01-01T17:40:01+00:00"
     }
   ]
 }
