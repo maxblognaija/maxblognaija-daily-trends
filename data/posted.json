@@ -718,6 +718,25 @@
       "source_images": 2,
       "ai_images": 0,
       "generated_at": "2027-01-02T09:43:31+00:00"
+    },
+    {
+      "date": "2027-01-02",
+      "topic": "how to verify nin",
+      "key": "how to verify nin",
+      "source_kind": "howto",
+      "coverage": 67,
+      "article_title": "How to Verify Your NIN in Nigeria: Requirements and Step-by-Step Guide",
+      "post_id": "1508982577551962890",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/how-to-verify-your-nin-in-nigeria.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/assets/fallback.png"
+      ],
+      "source_images": 0,
+      "ai_images": 0,
+      "generated_at": "2027-01-02T10:40:31+00:00"
     }
   ]
 }
