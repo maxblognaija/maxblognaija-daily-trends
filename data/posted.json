@@ -776,6 +776,26 @@
       "source_images": 0,
       "ai_images": 0,
       "generated_at": "2027-01-02T12:50:38+00:00"
+    },
+    {
+      "date": "2027-01-02",
+      "topic": "rayo vs atlético",
+      "key": "rayo vs atletico",
+      "source_kind": "trend",
+      "coverage": 102,
+      "article_title": "Rayo Vallecano vs Atletico Madrid: La Liga Match Details, Form and Updates",
+      "post_id": "3256754162973595269",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/rayo-vallecano-vs-atletico-madrid-la.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-134744-rayo-vs-atletico.webp",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-134744-rayo-vs-atletico.webp",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-134744-rayo-vs-atletico.png"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2027-01-02T13:48:01+00:00"
     }
   ]
 }
