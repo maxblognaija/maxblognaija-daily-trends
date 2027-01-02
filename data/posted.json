@@ -815,6 +815,26 @@
       "source_images": 0,
       "ai_images": 0,
       "generated_at": "2027-01-02T14:40:34+00:00"
+    },
+    {
+      "date": "2027-01-02",
+      "topic": "chelsea vs brighton",
+      "key": "chelsea vs brighton",
+      "source_kind": "trend",
+      "coverage": 100,
+      "article_title": "Chelsea vs Brighton Premier League Guide: Recent Form, News and Updates",
+      "post_id": "9021527986760066048",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/chelsea-vs-brighton-premier-league.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-154209-chelsea-vs-brighton.png",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-154209-chelsea-vs-brighton.png",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-154209-chelsea-vs-brighton.jpg"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2027-01-02T15:42:25+00:00"
     }
   ]
 }
