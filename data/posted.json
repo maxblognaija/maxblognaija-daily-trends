@@ -835,6 +835,26 @@
       "source_images": 2,
       "ai_images": 0,
       "generated_at": "2027-01-02T15:42:25+00:00"
+    },
+    {
+      "date": "2027-01-02",
+      "topic": "al wasl vs al nasr",
+      "key": "al wasl vs al nasr",
+      "source_kind": "trend",
+      "coverage": 100,
+      "article_title": "Al Wasl vs Al Nasr: Dubai Derby Match Details, History and What to Expect",
+      "post_id": "1358120929898691744",
+      "post_url": "https://www.maxblognaija.com.ng/2027/01/al-wasl-vs-al-nasr-dubai-derby-match.html",
+      "status": "LIVE",
+      "mode": "published",
+      "image_url": "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-163954-al-wasl-vs-al-nasr.webp",
+      "image_urls": [
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-163954-al-wasl-vs-al-nasr.webp",
+        "https://raw.githubusercontent.com/maxblognaija/maxblognaija-daily-trends/main/images/2027/01/20270102-163954-al-wasl-vs-al-nasr-2.webp"
+      ],
+      "source_images": 2,
+      "ai_images": 0,
+      "generated_at": "2027-01-02T16:40:11+00:00"
     }
   ]
 }
